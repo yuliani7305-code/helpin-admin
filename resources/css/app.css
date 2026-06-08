@@ -1,0 +1,79 @@
+/* HELP-IN Admin Dashboard - Additional Styles */
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #F1F5F9; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+/* Smooth transitions everywhere */
+* { transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease; }
+
+/* Print styles */
+@media print {
+    #sidebar, #topbar, .action-bar, .btn, .pagination { display: none !important; }
+    #main { margin-left: 0 !important; }
+    .table-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+}
+
+/* Loading spinner */
+.spinner {
+    width: 20px; height: 20px;
+    border: 2px solid #E2E8F0;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Drag handle for sortable lists */
+.drag-handle { cursor: grab; color: #94A3B8; font-size: 16px; }
+.drag-handle:active { cursor: grabbing; }
+
+/* Status dot indicators */
+.status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+.status-dot.online  { background: #16A34A; }
+.status-dot.busy    { background: #D97706; }
+.status-dot.offline { background: #94A3B8; }
+
+/* Chart tooltip override */
+.chartjs-tooltip {
+    background: rgba(15,23,42,0.9) !important;
+    border-radius: 8px !important;
+    padding: 8px 14px !important;
+    font-size: 12px !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* Table row selected state */
+tbody tr.selected { background: #EFF6FF !important; }
+
+/* Number formatting helper */
+.num-green { color: #16A34A; font-weight: 700; }
+.num-red   { color: #DC2626; font-weight: 700; }
+.num-blue  { color: #2563EB; font-weight: 700; }
+
+/* Tooltip */
+[title] { position: relative; cursor: pointer; }
+
+/* Responsive table on narrow screens */
+@media (max-width: 1280px) {
+    .table-wrap { overflow-x: auto; }
+    #page-content { padding: 16px; }
+}
+
+/* Focus ring for accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+}
