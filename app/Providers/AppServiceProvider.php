@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\AdminUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Schema::defaultStringLength(191);
+
         // Share authenticated admin to all views (fallback — middleware also does this)
         View::composer('*', function ($view) {
             if (Auth::guard('admin')->check()) {
