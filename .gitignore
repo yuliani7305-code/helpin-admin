@@ -1,7 +1,15 @@
 /node_modules
 /public/hot
 /public/storage
+/public/downloads/*.apk
 /storage/*.key
+/storage/logs/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/app/public/chat-attachments/*
+!/storage/framework/sessions/.gitkeep
+!/storage/framework/views/.gitkeep
+!/storage/app/public/.gitkeep
 /vendor
 .env
 .env.backup

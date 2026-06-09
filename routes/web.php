@@ -15,6 +15,20 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkerController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', function () {
+    $downloads = config('mobile.download');
+
+    return view('landing', [
+        'androidUrl' => $downloads['android_url'] ?? null,
+        'iosUrl' => $downloads['ios_url'] ?? null,
+        'apkUrl' => $downloads['apk_url'] ?? null,
+        'primaryDownloadUrl' => $downloads['android_url']
+            ?? $downloads['apk_url']
+            ?? $downloads['ios_url']
+            ?? '#download',
+    ]);
+})->name('landing');
+
 // ── Guest ──────────────────────────────────────────────────────────────────
 Route::middleware('guest:admin')->group(function () {
     Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
@@ -25,8 +39,6 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ── Admin Auth ──────────────────────────────────────────────────────────────
 Route::middleware('admin.auth')->group(function () {
-
-    Route::get('/', fn() => redirect()->route('dashboard'));
 
     // Dashboard
     Route::get('/dashboard',             [DashboardController::class, 'index'])->name('dashboard');

@@ -162,7 +162,7 @@ class WorkerController extends Controller
         $worker = Worker::where('user_id', $user->id)->firstOrFail();
 
         $orders = $worker->orders()
-            ->with(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category'])
+            ->with(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category', 'transaction'])
             ->when($request->status, fn($q, $v) => $q->where('status', $v))
             ->latest()
             ->paginate(15);
@@ -181,6 +181,7 @@ class WorkerController extends Controller
                 'customer:id,name,avatar,phone',
                 'worker.user:id,name,avatar,phone',
                 'category',
+                'transaction',
                 'review',
             ])
             ->where('id', $orderId)
@@ -196,7 +197,7 @@ class WorkerController extends Controller
         $worker = Worker::where('user_id', $user->id)->firstOrFail();
 
         $order = $worker->orders()
-            ->with(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category'])
+            ->with(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category', 'transaction'])
             ->where('id', $orderId)
             ->where('status', 'waiting')
             ->firstOrFail();
@@ -205,7 +206,7 @@ class WorkerController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Pesanan diterima.',
-            'order' => $order->fresh(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category']),
+            'order' => $order->fresh(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category', 'transaction']),
         ]);
     }
 
@@ -246,7 +247,7 @@ class WorkerController extends Controller
 
         return response()->json([
             'success' => true,
-            'order' => $order->fresh(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category']),
+            'order' => $order->fresh(['customer:id,name,avatar,phone', 'worker.user:id,name,avatar,phone', 'category', 'transaction']),
         ]);
     }
 }
