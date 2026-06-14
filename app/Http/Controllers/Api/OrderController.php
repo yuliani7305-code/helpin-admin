@@ -42,7 +42,9 @@ class OrderController extends Controller
             'notes'          => 'nullable|string|max:500',
             'promo_code'     => 'nullable|string',
             'total_amount'   => 'required|numeric|min:1000',
+            'create_payment'  => 'nullable|boolean',
         ]);
+        $shouldCreatePayment = $request->boolean('create_payment', true);
 
         if (! empty($data['customer_address_id'])) {
             $customerAddress = CustomerAddress::where('user_id', $request->user()->id)
@@ -112,7 +114,7 @@ class OrderController extends Controller
         $feeRate    = $data['payment_method'] === 'cash' ? 0 : 0.05;
         $fee        = round($total * $feeRate);
 
-        if ($data['payment_method'] === 'wallet' && $wallets->walletFor($request->user())->balance < $total) {
+        if ($shouldCreatePayment && $data['payment_method'] === 'wallet' && $wallets->walletFor($request->user())->balance < $total) {
             return response()->json([
                 'success' => false,
                 'message' => 'Saldo HELP-IN tidak mencukupi. Silakan top up saldo terlebih dahulu.',

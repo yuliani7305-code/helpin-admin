@@ -50,13 +50,14 @@ class PaymentController extends Controller
         ]);
 
         $paymentMethod = $data['payment_method'] ?? $order->payment_method;
+        $isOnoPayPayment = $paymentMethod === 'wallet' && $request->input('provider') === 'onopay';
 
         if (!in_array($order->status, ['waiting', 'confirmed'], true)) {
             return response()->json(['success' => false, 'message' => 'Pesanan tidak dapat dibuatkan pembayaran.'], 422);
         }
 
         try {
-            $transaction = DB::transaction(function () use ($order, $paymentMethod, $gateway, $wallets) {
+            $transaction = DB::transaction(function () use ($order, $paymentMethod, $isOnoPayPayment, $request, $gateway, $wallets) {
                 $order->update(['payment_method' => $paymentMethod]);
 
                 $transaction = Transaction::firstOrNew(['order_id' => $order->id]);
@@ -92,6 +93,29 @@ class PaymentController extends Controller
                 }
 
                 if ($paymentMethod === 'wallet') {
+                    if ($isOnoPayPayment) {
+                        $transaction->update([
+                            'gateway' => 'onopay',
+                            'status' => 'success',
+                            'gateway_status' => 'paid_by_onopay',
+                            'payment_reference' => $request->input('provider_transaction_id', 'ONOPAY-'.$order->order_number),
+                            'paid_at' => now(),
+                            'payment_payload' => [
+                                'provider' => 'onopay',
+                                'provider_transaction_id' => $request->input('provider_transaction_id'),
+                                'provider_amount' => $request->input('provider_amount'),
+                                'payer_phone' => $request->input('payer_phone'),
+                                'receiver_phone' => $request->input('receiver_phone'),
+                            ],
+                        ]);
+
+                        if ($order->status === 'waiting') {
+                            $order->update(['status' => 'confirmed']);
+                        }
+
+                        return $transaction;
+                    }
+
                     $walletLedger = $wallets->payOrder($order->fresh(['customer', 'worker.user']));
 
                     $transaction->update([

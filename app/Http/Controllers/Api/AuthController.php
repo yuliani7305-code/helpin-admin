@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -76,7 +77,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'user'    => $user->only(['id','name','email','phone','role','status']),
+            'user'    => $user->only(['id','name','email','phone','role','status','created_at']),
             'token'   => $token,
         ], 201);
     }
@@ -103,7 +104,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'user'    => $user->only(['id','name','email','phone','role','status']),
+            'user'    => $user->only(['id','name','email','phone','role','status','created_at']),
             'token'   => $token,
         ]);
     }
@@ -176,7 +177,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'user' => $user->only(['id','name','email','phone','role','status','avatar']),
+            'user' => $user->only(['id','name','email','phone','role','status','avatar','created_at']),
             'token' => $token,
         ]);
     }
@@ -198,6 +199,7 @@ class AuthController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'name'  => 'required|string|max:255',
+            'email' => ['sometimes', 'required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => 'nullable|string|max:20',
         ]);
 
